@@ -5,6 +5,14 @@ import { barChart, lineChart, donutChart } from './charts.js';
 const num = (v) => v.toLocaleString('id-ID');
 const src = (t) => `<p class="src">Sumber: ${t}</p>`;
 
+const SHORT_PROV = {
+  'Jawa Barat': 'J. Barat', 'Jawa Timur': 'J. Timur', 'Jawa Tengah': 'J. Tengah',
+  'Sumatera Utara': 'Sum. Utara', 'Banten': 'Banten', 'DKI Jakarta': 'DKI Jakarta',
+  'Lampung': 'Lampung', 'Sulawesi Selatan': 'Sulsel',
+  'Sumatera Selatan': 'Sum. Selatan', 'Riau': 'Riau',
+};
+const shortProv = (n) => SHORT_PROV[n] ?? n;
+
 function statCards(list) {
   return `<div class="cards">${list.map((c) =>
     `<div class="card"><div class="card-label">${c.label}</div><div class="card-value">${c.value}</div><div class="card-meta">${c.unit} · ${c.year} · ${c.source}</div></div>`
@@ -32,7 +40,7 @@ export function homeView() {
   </section>
   <section class="panel">
     <h2>Penduduk 10 provinsi terbesar</h2>
-    ${barChart({ data: D.PROVINCES.map((p) => ({ label: p.name.replace('Jawa ', 'J.').replace('Sumatera ', 'Sum.'), value: p.pop })), unit: ' jt' })}
+    ${barChart({ data: D.PROVINCES.map((p) => ({ label: shortProv(p.name), value: p.pop })), unit: ' jt' })}
     ${src('BPS, estimasi penduduk pertengahan 2024. Jawa Barat tetap yang terbanyak: 49,9 juta jiwa.')}
   </section>
   <section class="panel">
@@ -95,7 +103,7 @@ export function provincesView() {
   return `
   <section class="hero"><h1>Provinsi</h1><p class="lede">38 provinsi, dari Aceh sampai Papua Pegunungan. Di bawah ini 10 provinsi berpenduduk terbanyak beserta ibu kota dan kepadatannya.</p></section>
   <section class="panel"><h2>Penduduk per provinsi (juta jiwa)</h2>
-    ${barChart({ data: [...D.PROVINCES].sort((a, b) => b.pop - a.pop).map((p) => ({ label: p.name.replace('Jawa ', 'J.').replace('Sumatera ', 'Sum.'), value: p.pop })), unit: ' jt' })}
+    ${barChart({ data: [...D.PROVINCES].sort((a, b) => b.pop - a.pop).map((p) => ({ label: shortProv(p.name), value: p.pop })), unit: ' jt' })}
     ${src('BPS, estimasi pertengahan 2024.')}
   </section>
   <section class="panel"><h2>Tabel provinsi</h2>

@@ -11,7 +11,7 @@ function esc(s) {
 
 export function barChart({ data, width = 640, height = 300, unit = '', color = TEAL, horizontal = false }) {
   const max = Math.max(...data.map((d) => d.value));
-  const padL = 44, padB = 26, padT = 12, padR = 10;
+  const padL = 44, padB = 26, padT = 24, padR = 10;
   const iw = width - padL - padR, ih = height - padT - padB;
   let bars = '';
   const bw = iw / data.length;
@@ -34,7 +34,7 @@ export function barChart({ data, width = 640, height = 300, unit = '', color = T
 export function lineChart({ data, width = 640, height = 300, unit = '%', color = TEAL, zeroLine = true }) {
   const vals = data.map((d) => d.value);
   const min = Math.min(0, ...vals), max = Math.max(...vals);
-  const padL = 46, padB = 26, padT = 14, padR = 14;
+  const padL = 46, padB = 26, padT = 26, padR = 14;
   const iw = width - padL - padR, ih = height - padT - padB;
   const X = (i) => padL + (i / (data.length - 1)) * iw;
   const Y = (v) => padT + (1 - (v - min) / (max - min)) * ih;
@@ -49,11 +49,13 @@ export function lineChart({ data, width = 640, height = 300, unit = '%', color =
     grid += `<line x1="${padL}" y1="${Y(0)}" x2="${width - padR}" y2="${Y(0)}" stroke="#9db3ae" stroke-dasharray="4 3"/>`;
   }
   const pts = data.map((d, i) => `${X(i).toFixed(1)},${Y(d.value).toFixed(1)}`).join(' ');
-  const dots = data.map((d, i) =>
-    `<circle cx="${X(i).toFixed(1)}" cy="${Y(d.value).toFixed(1)}" r="4" fill="#fff" stroke="${color}" stroke-width="2"/>` +
-    `<text x="${X(i).toFixed(1)}" y="${(Y(d.value) - 9).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="600" fill="${INK}">${d.value.toLocaleString('id-ID')}</text>` +
-    `<text x="${X(i).toFixed(1)}" y="${height - 8}" text-anchor="middle" font-size="11" fill="#5a6b68">${d.year}</text>`
-  ).join('');
+  const dots = data.map((d, i) => {
+    const anchor = i === 0 ? 'start' : i === data.length - 1 ? 'end' : 'middle';
+    const tx = i === 0 ? X(i) + 6 : i === data.length - 1 ? X(i) - 6 : X(i);
+    return `<circle cx="${X(i).toFixed(1)}" cy="${Y(d.value).toFixed(1)}" r="4" fill="#fff" stroke="${color}" stroke-width="2"/>` +
+    `<text x="${tx.toFixed(1)}" y="${(Y(d.value) - 9).toFixed(1)}" text-anchor="${anchor}" font-size="11" font-weight="600" fill="${INK}">${d.value.toLocaleString('id-ID')}</text>` +
+    `<text x="${X(i).toFixed(1)}" y="${height - 8}" text-anchor="middle" font-size="11" fill="#5a6b68">${d.year}</text>`;
+  }).join('');
   return `<svg viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="Grafik garis"><polygon points="${padL},${Y(min)} ${pts} ${X(data.length - 1)},${Y(min)}" fill="${color}" opacity="0.08"/>${grid}<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/>${dots}</svg>`;
 }
 
